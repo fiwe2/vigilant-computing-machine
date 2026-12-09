@@ -1,0 +1,87 @@
+
+name: Build and deploy OpenFront
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    - cron: "*/15 * * * *"
+
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout Pages repository
+        uses: actions/checkout@v4
+
+      - name: Checkout OpenFront source
+        uses: actions/checkout@v4
+        with:
+          repository: fiwe2/OpenFrontIO
+          ref: main
+          path: source
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.2"
+
+      - name: Install npm
+        run: npm install --global --ignore-scripts npm@12.1.0
+
+      - name: Install dependencies
+        working-directory: source
+        run: npm ci --ignore-scripts
+
+      - name: Build OpenFront
+        working-directory: source
+        env:
+          PAGES_BASE_PATH: /vigilant-computing-machine/
+          CDN_BASE: https://fiwe2.github.io/vigilant-computing-machine
+        run: npm run build-prod
+
+      - name: Configure OpenFront for Blitz
+        working-directory: source
+        env:
+          GAME_ENV: dev
+          DOMAIN: openfront.fiwe.prod.page
+          GAME_HOST: openfront.fiwe.prod.page
+          SITE_HOST: fiwe2.github.io
+          INSTANCE_LETTER: a
+          NUM_WORKERS: "1"
+          GIT_COMMIT: DEV
+          CDN_BASE: https://fiwe2.github.io/vigilant-computing-machine
+        run: |
+          npx tsx src/server/RenderStaticIndex.ts > static/index.rendered.html
+          mv static/index.rendered.html static/index.html
+          cp static/index.html static/404.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: source/static
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
