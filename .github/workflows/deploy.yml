@@ -32,11 +32,11 @@ jobs:
       - name: Checkout Pages repository
         uses: actions/checkout@v4
 
-      - name: Checkout OpenFront source
+      - name: Checkout matching OpenFront source
         uses: actions/checkout@v4
         with:
           repository: fiwe2/OpenFrontIO
-          ref: main
+          ref: fdcc0a3e211fad86077a029a2d6a5346aa038615
           path: source
 
       - name: Set up Node.js
@@ -58,16 +58,17 @@ jobs:
           CDN_BASE: https://fiwe2.github.io/vigilant-computing-machine
         run: npm run build-prod
 
-      - name: Configure OpenFront for Blitz
+      - name: Configure OpenFront for official game server
         working-directory: source
         env:
-          GAME_ENV: dev
-          DOMAIN: openfront.fiwe.prod.page
-          GAME_HOST: openfront.fiwe.prod.page
-          SITE_HOST: fiwe2.github.io
-          INSTANCE_LETTER: a
-          NUM_WORKERS: "1"
-          GIT_COMMIT: DEV
+          GAME_ENV: prod
+          DOMAIN: openfront.io
+          GAME_HOST: blue.falk2.openfront.io
+          SITE_HOST: openfront.io
+          INSTANCE_LETTER: e
+          NUM_WORKERS: "22"
+          GIT_COMMIT: fdcc0a3e211fad86077a029a2d6a5346aa038615
+          TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
           CDN_BASE: https://fiwe2.github.io/vigilant-computing-machine
         run: |
           npx tsx src/server/RenderStaticIndex.ts > static/index.rendered.html
