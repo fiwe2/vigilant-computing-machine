@@ -63,7 +63,7 @@ jobs:
         env:
           GAME_ENV: prod
           DOMAIN: openfront.io
-          GAME_HOST: openfrontio-dybb.onrender.com/
+          GAME_HOST: openfrontio-hl2a.onrender.com
           SITE_HOST: openfront.io
           INSTANCE_LETTER: e
           NUM_WORKERS: "22"
