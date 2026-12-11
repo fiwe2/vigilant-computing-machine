@@ -63,7 +63,9 @@ jobs:
         env:
           GAME_ENV: prod
           DOMAIN: openfront.io
-          GAME_HOST: blue.falk2.openfront.io
+          GAME_HOST: main.server.openfront.dev
+          
+        
           SITE_HOST: openfront.io
           INSTANCE_LETTER: e
           NUM_WORKERS: "22"
