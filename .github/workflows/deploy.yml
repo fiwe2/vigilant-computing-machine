@@ -63,7 +63,7 @@ jobs:
         env:
           GAME_ENV: prod
           DOMAIN: openfront.io
-          GAME_HOST: main.server.openfront.dev
+          GAME_HOST: nightly.openfront.dev
           
         
           SITE_HOST: openfront.io
