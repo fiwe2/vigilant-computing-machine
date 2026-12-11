@@ -1,4 +1,3 @@
-
 name: Build and deploy OpenFront
 
 on:
@@ -32,12 +31,23 @@ jobs:
       - name: Checkout Pages repository
         uses: actions/checkout@v4
 
-      - name: Checkout matching OpenFront source
+      - name: Checkout latest OpenFront source from fiwe2/OpenFrontIO
+        id: source
         uses: actions/checkout@v4
         with:
           repository: fiwe2/OpenFrontIO
-          ref: fdcc0a3e211fad86077a029a2d6a5346aa038615
+          ref: main
           path: source
+          fetch-depth: 1
+
+      - name: Read OpenFront source commit
+        id: source_commit
+        working-directory: source
+        shell: bash
+        run: |
+          commit="$(git rev-parse HEAD)"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "Building fiwe2/OpenFrontIO at $commit"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -56,22 +66,30 @@ jobs:
         env:
           PAGES_BASE_PATH: /vigilant-computing-machine/
           CDN_BASE: https://fiwe2.github.io/vigilant-computing-machine
+          GIT_COMMIT: ${{ vars.OPENFRONT_GIT_COMMIT || 'DEV' }}
         run: npm run build-prod
 
-      - name: Configure OpenFront for official game server
+      - name: Render the static OpenFront page
         working-directory: source
         env:
           GAME_ENV: prod
-          DOMAIN: openfront.io
+          DOMAIN: openfront.fiwe.prod.page
           GAME_HOST: openfront.fiwe.prod.page
-          SITE_HOST: openfront.io
-          INSTANCE_LETTER: e
-          NUM_WORKERS: "22"
-          GIT_COMMIT: fdcc0a3e211fad86077a029a2d6a5346aa038615
+          SITE_HOST: fiwe2.github.io
+          INSTANCE_LETTER: a
+          NUM_WORKERS: "1"
+          GIT_COMMIT: ${{ vars.OPENFRONT_GIT_COMMIT || 'DEV' }}
           TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
           CDN_BASE: https://fiwe2.github.io/vigilant-computing-machine
+        shell: bash
         run: |
+          set -euo pipefail
           npx tsx src/server/RenderStaticIndex.ts > static/index.rendered.html
+          test -s static/index.rendered.html
+          if ! grep -q "BOOTSTRAP_CONFIG" static/index.rendered.html; then
+            echo "The rendered index is missing BOOTSTRAP_CONFIG."
+            exit 1
+          fi
           mv static/index.rendered.html static/index.html
           cp static/index.html static/404.html
 
