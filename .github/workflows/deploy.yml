@@ -73,8 +73,8 @@ jobs:
         working-directory: source
         env:
           GAME_ENV: prod
-          DOMAIN: openfront.fiwe.prod.page
-          GAME_HOST: openfront.fiwe.prod.page
+          DOMAIN: openfrontio-hl2a.onrender.com
+          GAME_HOST: openfrontio-hl2a.onrender.com
           SITE_HOST: fiwe2.github.io
           INSTANCE_LETTER: a
           NUM_WORKERS: "1"
