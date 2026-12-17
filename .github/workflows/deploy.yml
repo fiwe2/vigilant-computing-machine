@@ -73,8 +73,8 @@ jobs:
         working-directory: source
         env:
           GAME_ENV: prod
-          DOMAIN: openfrontio-hl2a.onrender.com
-          GAME_HOST: openfrontio-hl2a.onrender.com
+          DOMAIN: blue.falk3.openfront.io
+          GAME_HOST: blue.falk3.openfront.io
           SITE_HOST: fiwe2.github.io
           INSTANCE_LETTER: a
           NUM_WORKERS: "1"
